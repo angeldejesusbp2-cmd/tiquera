@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiquetera de Amor 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose: #e8b4b8;
+    --rose-deep: #c97b84;
+    --blush: #fdf0f1;
+    --cream: #fdf8f5;
+    --mauve: #9e6b72;
+    --gold: #c9a96e;
+    --text: #3d2b2e;
+    --soft: #f5dde0;
+  }
+
+  body {
+    background: var(--cream);
+    font-family: 'Lato', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background petals */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(232,180,184,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(201,123,132,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 60% 10%, rgba(201,169,110,0.08) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page { position: relative; z-index: 1; }
+
+  /* COVER */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    position: relative;
+  }
+
+  .cover-frame {
+    border: 2px solid var(--rose-deep);
+    padding: 50px 40px;
+    max-width: 500px;
+    width: 100%;
+    position: relative;
+    background: rgba(253,240,241,0.6);
+    backdrop-filter: blur(4px);
+    animation: fadeUp 1s ease forwards;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .cover-frame::before, .cover-frame::after {
+    content: '✦';
+    position: absolute;
+    color: var(--gold);
+    font-size: 20px;
+  }
+  .cover-frame::before { top: 12px; left: 12px; }
+  .cover-frame::after { bottom: 12px; right: 12px; }
+
+  .corner-tl, .corner-tr, .corner-bl, .corner-br {
+    position: absolute;
+    width: 18px; height: 18px;
+    border-color: var(--rose-deep);
+    border-style: solid;
+  }
+  .corner-tl { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+  .corner-tr { top: 6px; right: 6px; border-width: 2px 2px 0 0; }
+  .corner-bl { bottom: 6px; left: 6px; border-width: 0 0 2px 2px; }
+  .corner-br { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+
+  .hearts-row {
+    font-size: 22px;
+    letter-spacing: 6px;
+    margin-bottom: 24px;
+    animation: fadeUp 1s 0.2s ease forwards;
+    opacity: 0;
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 6vw, 48px);
+    font-weight: 600;
+    color: var(--mauve);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .cover-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--rose-deep);
+    margin-bottom: 28px;
+  }
+
+  .cover-divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 0 auto 24px;
+  }
+
+  .cover-message {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--mauve);
+    font-weight: 300;
+    margin-bottom: 30px;
+  }
+
+  .cover-months {
+    display: inline-block;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border-top: 1px solid var(--rose);
+    border-bottom: 1px solid var(--rose);
+    padding: 8px 20px;
+  }
+
+  .start-btn {
+    margin-top: 36px;
+    padding: 14px 40px;
+    background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+    color: white;
+    border: none;
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .start-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .start-btn:hover::after { opacity: 1; }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(158,107,114,0.3); }
+
+  /* COUPONS PAGE */
+  .coupons-page {
+    display: none;
+    padding: 40px 20px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: var(--mauve);
+    margin-bottom: 8px;
+  }
+
+  .section-header p {
+    font-size: 13px;
+    color: var(--rose-deep);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .coupons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+  }
+
+  /* COUPON CARD */
+  .coupon {
+    background: white;
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeUp 0.5s ease forwards;
+    opacity: 0;
+    overflow: visible;
+  }
+
+  .coupon:hover {
+    transform: translateY(-4px) rotate(-0.5deg);
+    box-shadow: 0 16px 40px rgba(158,107,114,0.2);
+  }
+
+  .coupon.used {
+    filter: grayscale(0.5) opacity(0.7);
+  }
+
+  /* Ticket perforated edge */
+  .coupon-inner {
+    border: 1.5px solid var(--rose);
+    padding: 28px 24px 24px;
+    position: relative;
+  }
+
+  .coupon-inner::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -1px;
+    width: 12px;
+    height: 12px;
+    background: var(--cream);
+    border-radius: 50%;
+    border: 1.5px solid var(--rose);
+    transform: translateY(-50%) translateX(-50%);
+  }
+
+  .coupon-inner::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -1px;
+    width: 12px;
+    height: 12px;
+    background: var(--cream);
+    border-radius: 50%;
+    border: 1.5px solid var(--rose);
+    transform: translateY(-50%) translateX(50%);
+  }
+
+  /* Dotted tear line */
+  .tear-line {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    right: 16px;
+    height: 1px;
+    background-image: repeating-linear-gradient(to right, var(--rose) 0, var(--rose) 4px, transparent 4px, transparent 8px);
+    display: none;
+  }
+
+  .coupon-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--soft);
+  }
+
+  .coupon-icon {
+    font-size: 28px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .coupon-category {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 400;
+  }
+
+  .coupon-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--mauve);
+    font-weight: 600;
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  .coupon-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #7a5a5e;
+    margin-bottom: 20px;
+    font-weight: 300;
+  }
+
+  .coupon-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .coupon-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    color: var(--rose);
+    letter-spacing: 1px;
+  }
+
+  .use-btn {
+    padding: 7px 18px;
+    background: transparent;
+    border: 1.5px solid var(--rose-deep);
+    color: var(--rose-deep);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .use-btn:hover {
+    background: var(--rose-deep);
+    color: white;
+  }
+
+  .coupon.used .use-btn {
+    background: var(--soft);
+    border-color: var(--rose);
+    color: var(--rose-deep);
+    cursor: default;
+  }
+
+  /* USED stamp */
+  .stamp {
+    display: none;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 58px;
+    height: 58px;
+    border: 2.5px solid var(--rose-deep);
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    transform: rotate(-15deg);
+    z-index: 2;
+  }
+
+  .coupon.used .stamp {
+    display: flex;
+  }
+
+  .stamp span {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--rose-deep);
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(61,43,46,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--cream);
+    max-width: 400px;
+    width: 100%;
+    padding: 40px;
+    position: relative;
+    text-align: center;
+    border: 1.5px solid var(--rose);
+    animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-icon { font-size: 48px; margin-bottom: 16px; }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--mauve);
+    margin-bottom: 12px;
+  }
+  .modal-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #7a5a5e;
+    margin-bottom: 28px;
+  }
+  .modal-actions { display: flex; gap: 12px; justify-content: center; }
+
+  .btn-confirm {
+    padding: 12px 28px;
+    background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+    color: white;
+    border: none;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    transition: all 0.3s;
+  }
+
+  .btn-confirm:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-cancel {
+    padding: 12px 28px;
+    background: transparent;
+    border: 1.5px solid var(--rose);
+    color: var(--rose-deep);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    transition: all 0.3s;
+  }
+  .btn-cancel:hover { background: var(--soft); }
+
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 18px;
+    background: none; border: none;
+    font-size: 22px; color: var(--rose);
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* Music Control Button */
+  .music-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(201, 123, 132, 0.3);
+    z-index: 100;
+  }
+
+  .music-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(201, 123, 132, 0.4);
+  }
+
+  .music-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* Floating hearts animation */
+  .float-heart {
+    position: fixed;
+    font-size: 20px;
+    pointer-events: none;
+    animation: floatHeart 2s ease forwards;
+    z-index: 200;
+  }
+
+  @keyframes floatHeart {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-120px) scale(1.6); }
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(253,240,241,0.9);
+    backdrop-filter: blur(8px);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 50;
+    border-top: 1px solid var(--rose);
+  }
+
+  .progress-label {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mauve);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 3px;
+    background: var(--soft);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--rose), var(--rose-deep));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    color: var(--rose-deep);
+  }
+
+  @media(max-width: 480px) {
+    .cover-frame { padding: 36px 24px; }
+    .modal { padding: 28px 20px; }
+    .progress-bar { padding: 10px 16px; gap: 10px; }
+  }
+</style>
+</head>
+<body class="page">
+
+<!-- Music Element -->
+<audio id="bgMusic" loop>
+  <source src="CUCO - Lover Is a Day Audio.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Music Control Button -->
+<button class="music-btn" id="musicBtn" title="Reproducir/Pausar música">🎵</button>
+
+<!-- COVER PAGE -->
+<div class="cover" id="coverPage">
+  <div class="cover-frame">
+    <div class="corner-tl"></div>
+    <div class="corner-tr"></div>
+    <div class="corner-bl"></div>
+    <div class="corner-br"></div>
+
+    <div class="hearts-row">🌸 ♡ 🌸 ♡ 🌸</div>
+
+    <h1 class="cover-title">Tiquetera<br>de Amor</h1>
+    <p class="cover-subtitle">para ti, con todo mi corazón</p>
+
+    <div class="cover-divider"></div>
+
+    <p class="cover-message">
+      Porque 1 año y 3 meses contigo han sido<br>
+      los más bonitos de mi vida,<br>
+      cada uno de estos cupones<br>
+      es una promesa que cumpliré<br>
+      con mucho amor. ✨
+    </p>
+
+    <div class="cover-months">1 año y 3 meses juntos 💕</div>
+
+    <button class="start-btn" onclick="showCoupons()">Abrir mi regalo →</button>
+  </div>
+</div>
+
+<!-- COUPONS PAGE -->
+<div class="coupons-page" id="couponsPage">
+  <div class="section-header">
+    <h2>Tus 13 Cupones</h2>
+    <p>Úsalos cuando quieras, canjéalos con amor</p>
+  </div>
+
+  <div class="coupons-grid" id="couponsGrid"></div>
+</div>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar" style="display:none;">
+  <span class="progress-label">Cupones usados</span>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <span class="progress-count" id="progressCount">0 / 13</span>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-icon" id="modalIcon"></div>
+    <h3 class="modal-title" id="modalTitle"></h3>
+    <p class="modal-desc" id="modalDesc"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Después</button>
+      <button class="btn-confirm" onclick="confirmUse()">¡Canjear! 💕</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const coupons = [
+  {
+    icon: '🌹',
+    category: 'Cita Romántica',
+    title: 'Cena a la luz de las velas',
+    desc: 'Una cena especial para los dos, con velas, música bonita y todo tu comida fav. Tú eliges cuando y yo pago con todo el amor del mundo.',
+    num: '001'
+  },
+  {
+    icon: '🎬',
+    category: 'Cita Romántica',
+    title: 'Noche de película y mimos',
+    desc: 'Tú eliges la película, yo preparo las palomitas, el chocolate y las cobijas. Una noche perfecta acurrucados juntos.',
+    num: '002'
+  },
+  {
+    icon: '🌅',
+    category: 'Mimos y Caprichos',
+    title: 'Desayuno en cama',
+    desc: 'Me levanto antes que tú y te preparo un desayuno con todo lo que te gusta. Solo tienes que despertar y sonreír.',
+    num: '003'
+  },
+  {
+    icon: '💆‍♀️',
+    category: 'Mimos y Caprichos',
+    title: 'Masaje relajante',
+    desc: 'Un masaje completo para ti, con aceite, música relajante y sin interrupciones. Te mereces descansar.',
+    num: '004'
+  },
+  {
+    icon: '🌍',
+    category: 'Aventura Juntos',
+    title: 'Escapada de fin de semana',
+    desc: 'Planeamos juntos una salida de dos días a donde tú quieras. Una aventura solo para los dos.',
+    num: '005'
+  },
+  {
+    icon: '🌄',
+    category: 'Aventura Juntos',
+    title: 'Día de exploración',
+    desc: 'Salimos a explorar un lugar nuevo que ninguno de los dos haya visitado. Nos perdemos juntos y lo disfrutamos.',
+    num: '006'
+  },
+  {
+    icon: '💅',
+    category: 'Mimos & Caprichos',
+    title: 'Día de spa para ti',
+    desc: 'Paga lo que necesites: uñas, cabello, lo que quieras. Este es tu día de mimarte y yo lo hago realidad.',
+    num: '007'
+  },
+  {
+    icon: '🎭',
+    category: 'Cita Romántica',
+    title: 'Salida sorpresa especial',
+    desc: 'Yo planeo toda una salida sorpresa para ti. Solo dime "lo quiero canjear" y en 48h tienes tu cita misteriosa.',
+    num: '008'
+  },
+  {
+    icon: '🤣',
+    category: 'Cupón Tonto',
+    title: 'La razón la tienes tú',
+    desc: 'En cualquier discusión o debate, puedes usar este cupón y automáticamente la razón es tuya. Sin preguntas. (Válido una sola vez 😅)',
+    num: '009'
+  },
+  {
+    icon: '🙈',
+    category: 'Cupón Tonto',
+    title: 'No me hagas enojar hoy',
+    desc: 'Este cupón es inmunidad total por un día. Puedes hacer algo que normalmente me haría poner caras... y te lo perdono con un beso.',
+    num: '010'
+  },
+  {
+    icon: '🛒',
+    category: 'Mimos y Caprichos',
+    title: 'Shopping sin quejas',
+    desc: 'Un día de compras contigo sin que yo ponga cara de aburrido, sin mirar el reloj y con buena actitud. Te lo juro por esta tiquetera.',
+    num: '011'
+  },
+  {
+    icon: '🍕',
+    category: 'Cupón Tonto',
+    title: 'Tú eliges el antojo',
+    desc: 'Sea lo que sea: pizza, helado, sushi, tacos a las 2am... Este cupón garantiza que vamos a conseguirlo sin que yo proteste.',
+    num: '012'
+  },
+  {
+    icon: '✨',
+    category: 'Especial',
+    title: 'Un día completamente tuyo',
+    desc: 'Un día entero dedicado 100% a lo que tú quieras hacer. Amanecemos, salimos, comemos, nos reímos — todo según tus deseos. El mejor de los 13.',
+    num: '013'
+  }
+];
+
+let usedCoupons = JSON.parse(localStorage.getItem('usedCoupons') || '[]');
+let selectedCoupon = null;
+
+function showCoupons() {
+  document.getElementById('coverPage').style.display = 'none';
+  document.getElementById('couponsPage').style.display = 'block';
+  document.getElementById('progressBar').style.display = 'flex';
+  renderCoupons();
+  updateProgress();
+}
+
+function renderCoupons() {
+  const grid = document.getElementById('couponsGrid');
+  grid.innerHTML = '';
+
+  coupons.forEach((c, i) => {
+    const used = usedCoupons.includes(i);
+    const card = document.createElement('div');
+    card.className = `coupon${used ? ' used' : ''}`;
+    card.style.animationDelay = `${i * 0.06}s`;
+    card.innerHTML = `
+      <div class="coupon-inner">
+        <div class="stamp"><span>✓<br>CANJEADO</span></div>
+        <div class="coupon-header">
+          <div class="coupon-icon">${c.icon}</div>
+          <div>
+            <div class="coupon-category">${c.category}</div>
+            <div class="coupon-title">${c.title}</div>
+          </div>
+        </div>
+        <p class="coupon-desc">${c.desc}</p>
+        <div class="coupon-footer">
+          <span class="coupon-num">#${c.num}</span>
+          <button class="use-btn" onclick="openModal(${i})" ${used ? 'disabled' : ''}>
+            ${used ? '✓ Canjeado' : 'Canjear'}
+          </button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openModal(idx) {
+  if (usedCoupons.includes(idx)) return;
+  selectedCoupon = idx;
+  const c = coupons[idx];
+  document.getElementById('modalIcon').textContent = c.icon;
+  document.getElementById('modalTitle').textContent = c.title;
+  document.getElementById('modalDesc').textContent = '¿Quieres canjear este cupón? Una vez usado, quedará marcado como canjeado. 💕';
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+  selectedCoupon = null;
+}
+
+function confirmUse() {
+  if (selectedCoupon === null) return;
+  usedCoupons.push(selectedCoupon);
+  localStorage.setItem('usedCoupons', JSON.stringify(usedCoupons));
+  closeModal();
+  spawnHearts();
+  renderCoupons();
+  updateProgress();
+}
+
+function updateProgress() {
+  const used = usedCoupons.length;
+  const pct = (used / 13) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = `${used} / 13`;
+}
+
+function spawnHearts() {
+  const emojis = ['💕', '🌹', '✨', '💗', '🌸'];
+  for (let i = 0; i < 8; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'float-heart';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = Math.random() * window.innerWidth + 'px';
+      h.style.bottom = '60px';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 2000);
+    }, i * 100);
+  }
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Music Control
+const bgMusic = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+let isMusicPlaying = false;
+
+function toggleMusic() {
+  if (isMusicPlaying) {
+    bgMusic.pause();
+    musicBtn.textContent = '🎵';
+    isMusicPlaying = false;
+  } else {
+    bgMusic.play().catch(err => console.log('Autoplay blocked:', err));
+    musicBtn.textContent = '🔇';
+    isMusicPlaying = true;
+  }
+}
+
+musicBtn.addEventListener('click', toggleMusic);
+
+// Auto-play on first user interaction (respecting browser policies)
+document.addEventListener('click', function enableAutoplay() {
+  if (!isMusicPlaying) {
+    bgMusic.play().catch(err => console.log('Autoplay blocked:', err));
+    musicBtn.textContent = '🔇';
+    isMusicPlaying = true;
+    document.removeEventListener('click', enableAutoplay);
+  }
+}, { once: true });
+</script>
+</body>
+</html>
